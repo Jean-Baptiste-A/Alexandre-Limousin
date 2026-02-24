@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Alexandre Limousin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:      #f7f6f2;
+  --white:   #ffffff;
+  --black:   #0b0c10;
+  --ink:     #18192a;
+  --mid:     #6b7080;
+  --faint:   #e8e7e1;
+  --blue:    #2a52c9;
+  --blue-l:  #eef1fb;
+  --blue-d:  #1a3498;
+  --serif:   'Cormorant Garamond', Georgia, serif;
+  --mono:    'Space Mono', monospace;
+  --sans:    'Manrope', system-ui, sans-serif;
+}
+
+html { scroll-behavior: smooth; }
+body { font-family: var(--sans); background: var(--bg); color: var(--ink); overflow-x: hidden; }
+
+body { cursor: none; }
+#cur {
+  position: fixed; width: 8px; height: 8px;
+  background: var(--blue); border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transition: width .2s, height .2s, background .2s;
+  transform: translate(-50%,-50%);
+}
+#cur.hover { width: 36px; height: 36px; background: rgba(42,82,201,.15); }
+
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  padding: 0 40px; display: flex; align-items: center; justify-content: space-between;
+  height: 64px; background: rgba(247,246,242,.9); backdrop-filter: blur(16px);
+  border-bottom: 1px solid transparent; transition: border-color .3s;
+}
+nav.scrolled { border-color: var(--faint); }
+.nav-logo { font-family: var(--mono); font-size: 12px; letter-spacing: .06em; color: var(--mid); }
+.nav-logo b { color: var(--ink); }
+.nav-right { display: flex; align-items: center; gap: 12px; }
+.nav-tel { font-family: var(--mono); font-size: 12px; color: var(--mid); text-decoration: none; letter-spacing: .04em; transition: color .2s; }
+.nav-tel:hover { color: var(--blue); }
+.nav-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 10px 20px; background: var(--blue); color: #fff;
+  font-family: var(--sans); font-size: 13px; font-weight: 600;
+  border-radius: 8px; text-decoration: none;
+  transition: background .2s, transform .15s, box-shadow .2s;
+  box-shadow: 0 2px 12px rgba(42,82,201,.25);
+}
+.nav-btn:hover { background: var(--blue-d); transform: translateY(-1px); box-shadow: 0 6px 22px rgba(42,82,201,.32); }
+
+/* HERO */
+.hero {
+  min-height: 100vh; padding-top: 64px;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding-bottom: 80px; position: relative; overflow: hidden;
+}
+.hero-deco {
+  position: absolute; top: 0; right: -4%;
+  font-family: var(--serif); font-size: clamp(260px, 34vw, 500px);
+  font-weight: 300; color: var(--faint); line-height: .9;
+  pointer-events: none; user-select: none; letter-spacing: -.04em;
+}
+.hero-inner { width: min(1140px, calc(100% - 80px)); margin: 0 auto; position: relative; z-index: 2; }
+.hero-eyebrow {
+  display: flex; align-items: center; gap: 14px;
+  font-family: var(--mono); font-size: 11px; color: var(--blue);
+  letter-spacing: .1em; text-transform: uppercase; margin-bottom: 24px;
+  opacity: 0; animation: up .6s .4s forwards;
+}
+.hero-eyebrow span { width: 32px; height: 1px; background: var(--blue); }
+.hero-h1 {
+  font-family: var(--serif); font-weight: 300;
+  font-size: clamp(64px, 10vw, 148px);
+  line-height: .92; letter-spacing: -.03em; color: var(--black);
+  margin-bottom: 32px; opacity: 0; animation: up .7s .5s forwards;
+}
+.hero-h1 em { font-style: italic; color: var(--blue); }
+.hero-row {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  gap: 40px; flex-wrap: wrap;
+  opacity: 0; animation: up .7s .65s forwards;
+}
+.hero-bio { max-width: 480px; font-size: 16px; font-weight: 300; line-height: 1.7; color: var(--mid); }
+.hero-bio strong { color: var(--ink); font-weight: 500; }
+.hero-ctas { display: flex; flex-direction: column; gap: 10px; align-items: flex-end; flex-shrink: 0; }
+.cta-main {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 18px 32px; background: var(--black); color: #fff;
+  font-family: var(--sans); font-size: 15px; font-weight: 500;
+  border-radius: 50px; text-decoration: none;
+  transition: transform .2s, box-shadow .2s;
+  box-shadow: 0 6px 32px rgba(11,12,16,.2);
+}
+.cta-main:hover { transform: translateY(-3px); box-shadow: 0 14px 44px rgba(11,12,16,.28); }
+.cta-main .arr { transition: transform .2s; }
+.cta-main:hover .arr { transform: translateX(4px); }
+.cta-phone {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 12px 24px; border: 1.5px solid var(--faint);
+  color: var(--mid); font-size: 13px; font-weight: 400;
+  border-radius: 50px; text-decoration: none;
+  font-family: var(--mono); letter-spacing: .04em;
+  transition: border-color .2s, color .2s;
+}
+.cta-phone:hover { border-color: var(--blue); color: var(--blue); }
+
+/* MARQUEE */
+.band { background: var(--black); padding: 15px 0; overflow: hidden; white-space: nowrap; }
+.band-track { display: inline-flex; animation: scroll 28s linear infinite; }
+.band-track span { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.28); letter-spacing: .07em; text-transform: uppercase; padding: 0 36px; }
+.band-track b { color: rgba(255,255,255,.6); }
+@keyframes scroll { to { transform: translateX(-50%); } }
+
+/* SECTIONS */
+.sec { padding: 100px 0; }
+.wrap { width: min(1140px, calc(100% - 80px)); margin: 0 auto; }
+.lbl {
+  font-family: var(--mono); font-size: 10.5px; color: var(--blue);
+  letter-spacing: .12em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 10px; margin-bottom: 14px;
+}
+.lbl::before { content: ''; width: 20px; height: 1px; background: var(--blue); }
+.sh {
+  font-family: var(--serif); font-weight: 300;
+  font-size: clamp(40px, 5.5vw, 72px);
+  line-height: 1.0; letter-spacing: -.025em; color: var(--black); margin-bottom: 64px;
+}
+.sh em { font-style: italic; color: var(--blue); }
+
+/* FORMATION DARK */
+.sec-dark { background: var(--black); }
+.sec-dark .lbl { color: rgba(255,255,255,.3); }
+.sec-dark .lbl::before { background: rgba(255,255,255,.3); }
+.sec-dark .sh { color: #fff; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5px; }
+.card {
+  padding: 40px 36px; border: 1px solid rgba(255,255,255,.07);
+  background: rgba(255,255,255,.03);
+  transition: background .25s; position: relative; overflow: hidden;
+}
+.card::after {
+  content: ''; position: absolute; bottom: 0; left: 0; width: 100%; height: 2px;
+  background: linear-gradient(90deg, var(--blue), transparent);
+  transform: scaleX(0); transform-origin: left; transition: transform .35s ease;
+}
+.card:hover { background: rgba(255,255,255,.055); }
+.card:hover::after { transform: scaleX(1); }
+.card-yr { font-family: var(--mono); font-size: 11px; color: var(--blue); letter-spacing: .06em; margin-bottom: 18px; }
+.card-title { font-family: var(--serif); font-size: 24px; color: #fff; line-height: 1.15; margin-bottom: 8px; }
+.card-school { font-size: 13px; color: rgba(255,255,255,.45); font-weight: 300; margin-bottom: 12px; }
+.card-info { font-size: 13.5px; color: rgba(255,255,255,.35); line-height: 1.6; font-weight: 300; }
+.pill {
+  display: inline-flex; margin-top: 16px; padding: 5px 13px; border-radius: 50px;
+  background: rgba(42,82,201,.2); border: 1px solid rgba(42,82,201,.35);
+  color: rgba(140,170,255,.85); font-family: var(--mono); font-size: 11px; letter-spacing: .04em;
+}
+
+/* EXP */
+.exp-table { border-top: 1px solid var(--faint); }
+.exp-row {
+  display: grid; grid-template-columns: 160px 1fr;
+  gap: 48px; padding: 44px 0; border-bottom: 1px solid var(--faint);
+}
+.exp-tag { font-family: var(--mono); font-size: 11px; color: var(--mid); letter-spacing: .06em; text-transform: uppercase; padding-top: 4px; line-height: 1.6; }
+.exp-body h3 { font-family: var(--serif); font-size: 26px; font-weight: 400; color: var(--black); margin-bottom: 18px; line-height: 1.1; }
+.exp-ul { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.exp-ul li { display: flex; gap: 14px; align-items: baseline; font-size: 14.5px; color: var(--mid); line-height: 1.5; }
+.exp-ul li::before { content: '↗'; font-family: var(--mono); font-size: 12px; color: var(--blue); flex-shrink: 0; }
+
+/* SKILLS */
+.sec-white { background: var(--white); }
+.skills-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+.sk {
+  padding: 32px 28px; border-radius: 16px;
+  border: 1.5px solid var(--faint); background: var(--bg);
+  transition: border-color .2s, transform .2s, box-shadow .2s;
+}
+.sk:hover { border-color: var(--blue); transform: translateY(-4px); box-shadow: 0 12px 40px rgba(42,82,201,.1); }
+.sk-icon { font-size: 26px; margin-bottom: 16px; }
+.sk h4 { font-family: var(--serif); font-size: 21px; color: var(--black); margin-bottom: 10px; }
+.sk p { font-size: 14px; color: var(--mid); line-height: 1.65; font-weight: 300; }
+.lang-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.lp {
+  padding: 6px 14px; border-radius: 50px;
+  background: var(--blue-l); border: 1px solid rgba(42,82,201,.2);
+  font-size: 13px; color: var(--blue); font-weight: 500;
+}
+.lp span { font-weight: 300; color: var(--mid); margin-left: 4px; }
+
+/* DIPLÔMES */
+.diplomes { display: flex; flex-direction: column; gap: 12px; max-width: 700px; }
+.dip {
+  display: flex; align-items: center; gap: 20px;
+  padding: 20px 24px; border-radius: 12px;
+  border: 1.5px solid var(--faint); background: var(--white);
+  transition: border-color .2s, transform .2s;
+}
+.dip:hover { border-color: var(--blue); transform: translateX(8px); }
+.dip-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); flex-shrink: 0; }
+.dip-text { font-size: 15px; color: var(--ink); flex: 1; }
+.dip-badge {
+  flex-shrink: 0; font-family: var(--mono); font-size: 11px; color: var(--blue);
+  background: var(--blue-l); padding: 4px 10px; border-radius: 6px;
+}
+
+/* CONTACT */
+.contact-sec {
+  background: var(--black); min-height: 72vh;
+  display: flex; align-items: center; position: relative; overflow: hidden;
+}
+.contact-deco {
+  position: absolute; right: -6%; bottom: -18%;
+  font-family: var(--serif); font-size: clamp(180px, 26vw, 400px);
+  font-weight: 300; color: rgba(255,255,255,.04); line-height: 1;
+  pointer-events: none; user-select: none; font-style: italic;
+}
+.contact-inner { width: min(1140px, calc(100% - 80px)); margin: 0 auto; position: relative; z-index: 2; padding: 100px 0; }
+.contact-inner .lbl { color: rgba(255,255,255,.3); }
+.contact-inner .lbl::before { background: rgba(255,255,255,.3); }
+.contact-inner .sh { color: #fff; margin-bottom: 16px; }
+.contact-sub { font-size: 16px; color: rgba(255,255,255,.45); font-weight: 300; max-width: 460px; line-height: 1.7; margin-bottom: 52px; }
+.contact-btns { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.c-main {
+  display: inline-flex; align-items: center; gap: 14px;
+  padding: 20px 36px; background: var(--blue); color: #fff;
+  font-family: var(--sans); font-size: 16px; font-weight: 500;
+  border-radius: 50px; text-decoration: none;
+  transition: background .2s, transform .2s, box-shadow .2s;
+  box-shadow: 0 8px 36px rgba(42,82,201,.4);
+}
+.c-main:hover { background: var(--blue-d); transform: translateY(-3px); box-shadow: 0 16px 52px rgba(42,82,201,.5); }
+.c-sec {
+  display: inline-flex; align-items: center; gap: 12px;
+  padding: 19px 32px; border: 1.5px solid rgba(255,255,255,.18);
+  color: rgba(255,255,255,.7); font-size: 14px;
+  border-radius: 50px; text-decoration: none;
+  font-family: var(--mono); letter-spacing: .04em;
+  transition: border-color .2s, color .2s;
+}
+.c-sec:hover { border-color: var(--blue); color: #fff; }
+.contact-info-row {
+  display: flex; gap: 40px; margin-top: 60px; flex-wrap: wrap;
+  padding-top: 40px; border-top: 1px solid rgba(255,255,255,.08);
+}
+.ci { display: flex; flex-direction: column; gap: 4px; }
+.ci-lbl { font-family: var(--mono); font-size: 10px; color: rgba(255,255,255,.3); letter-spacing: .08em; text-transform: uppercase; }
+.ci-val { font-size: 15px; color: rgba(255,255,255,.72); font-weight: 300; }
+
+footer {
+  background: var(--black); border-top: 1px solid rgba(255,255,255,.06);
+  padding: 20px 40px; display: flex; align-items: center; justify-content: space-between;
+}
+footer span { font-family: var(--mono); font-size: 11px; color: rgba(255,255,255,.22); letter-spacing: .04em; }
+
+/* REVEAL */
+.r { opacity: 0; transform: translateY(28px); transition: opacity .75s ease, transform .75s ease; }
+.r.on { opacity: 1; transform: none; }
+.r2 { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
+.r2.on { opacity: 1; transform: none; }
+
+@keyframes up { to { opacity: 1; transform: none; } }
+
+@media (max-width: 820px) {
+  .cards { grid-template-columns: 1fr; }
+  .skills-grid { grid-template-columns: 1fr 1fr; }
+  .exp-row { grid-template-columns: 1fr; gap: 10px; }
+  nav { padding: 0 20px; }
+  .hero-inner, .wrap { width: calc(100% - 48px); }
+}
+@media (max-width: 540px) {
+  .skills-grid { grid-template-columns: 1fr; }
+  .nav-tel { display: none; }
+  .hero-ctas { align-items: stretch; }
+  .hero-row { flex-direction: column; align-items: flex-start; }
+  .contact-btns { flex-direction: column; }
+}
+</style>
+</head>
+<body>
+
+<div id="cur"></div>
+
+<nav id="nav">
+  <div class="nav-logo"><b>Alexandre Limousin</b> &nbsp;/&nbsp; CV</div>
+  <div class="nav-right">
+    <a href="tel:0766191219" class="nav-tel">07 66 19 12 19</a>
+    <a href="mailto:limousinalexandre64@gmail.com" class="nav-btn">
+      Me contacter
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-deco">AL</div>
+  <div class="hero-inner">
+    <div class="hero-eyebrow"><span></span>Disponible · Double cursus · Paris</div>
+    <h1 class="hero-h1">Alexandre<br><em>Limousin</em></h1>
+    <div class="hero-row">
+      <p class="hero-bio">
+        Je prépare les <strong>Grandes Écoles (MPSI)</strong> le matin et je dirige un orchestre l'après-midi. <strong>Passionné, rigoureux, curieux</strong> — un profil qui allie excellence scientifique et leadership musical.
+      </p>
+      <div class="hero-ctas">
+        <a href="mailto:limousinalexandre64@gmail.com" class="cta-main">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          Envoyer un email
+          <svg class="arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="tel:0766191219" class="cta-phone">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.7 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.61 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          07 66 19 12 19
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- BAND -->
+<div class="band">
+  <div class="band-track" id="band">
+    <span><b>Chef d'orchestre</b> · MPSI · Diagonale ·</span>
+    <span><b>Piano Cycle Diplômant</b> · CRD Aulnay ·</span>
+    <span><b>Bac 17,6/20</b> · Mention TB ·</span>
+    <span><b>Anglais C1</b> · Allemand B2 ·</span>
+    <span><b>600h/an</b> conservatoire ·</span>
+    <span><b>Chef d'orchestre</b> · MPSI · Diagonale ·</span>
+    <span><b>Piano Cycle Diplômant</b> · CRD Aulnay ·</span>
+    <span><b>Bac 17,6/20</b> · Mention TB ·</span>
+    <span><b>Anglais C1</b> · Allemand B2 ·</span>
+    <span><b>600h/an</b> conservatoire ·</span>
+  </div>
+</div>
+
+<!-- FORMATION -->
+<section class="sec sec-dark">
+  <div class="wrap">
+    <div class="lbl r">Formation</div>
+    <h2 class="sh r">Ce que j'étudie <em>maintenant</em></h2>
+    <div class="cards r">
+      <div class="card">
+        <div class="card-yr">2025 — 2026</div>
+        <div class="card-title">CPGE · MPSI</div>
+        <div class="card-school">Lycée Diagonale, Paris</div>
+        <div class="card-info">Double cursus : matinée en prépa, après-midi au conservatoire. Mathématiques & Physique-Chimie.</div>
+        <div class="pill">Double cursus</div>
+      </div>
+      <div class="card">
+        <div class="card-yr">2025 — 2027</div>
+        <div class="card-title">Cycle Diplômant — Piano</div>
+        <div class="card-school">CRD d'Aulnay-sous-Bois</div>
+        <div class="card-info">Professeur : Violaine Debever.</div>
+        <div class="pill">En cours</div>
+      </div>
+      <div class="card">
+        <div class="card-yr">2024 — 2026 · Dernière année</div>
+        <div class="card-title">Cycle Diplômant<br>Direction d'orchestre</div>
+        <div class="card-school">CRD d'Aulnay-sous-Bois</div>
+        <div class="card-info">600 heures par an. Professeur : Julien Guénebaut.</div>
+        <div class="pill">600 h / an</div>
+      </div>
+      <div class="card">
+        <div class="card-yr">2022 — 2025</div>
+        <div class="card-title">Baccalauréat Général</div>
+        <div class="card-school">Lycée Diagonale, Paris 14e</div>
+        <div class="card-info">Sans contrôle continu.</div>
+        <div class="pill">17,6 / 20 · Mention TB</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPÉRIENCES -->
+<section class="sec">
+  <div class="wrap">
+    <div class="lbl r">Expériences</div>
+    <h2 class="sh r">Ce que j'ai <em>accompli</em></h2>
+    <div class="exp-table">
+      <div class="exp-row r">
+        <div class="exp-tag">Direction<br>musicale</div>
+        <div class="exp-body">
+          <h3>Chef d'orchestre</h3>
+          <ul class="exp-ul">
+            <li>Création et direction d'un orchestre étudiant</li>
+            <li>Mise en situation avec un orchestre symphonique au CRD</li>
+            <li>Direction d'un orchestre d'harmonie</li>
+            <li>Direction de l'orchestre Amplitude — Jean-Charles Dunand</li>
+            <li>Direction d'œuvres du répertoire à deux pianos</li>
+          </ul>
+        </div>
+      </div>
+      <div class="exp-row r">
+        <div class="exp-tag">Entreprise<br>& pédagogie</div>
+        <div class="exp-body">
+          <h3>Expériences professionnelles</h3>
+          <ul class="exp-ul">
+            <li>FedEx — gestion des pilotes, tour de contrôle, équilibrage avion</li>
+            <li>Cours particuliers — musique et sciences</li>
+            <li>Monoprix — poste saisonnier</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPÉTENCES -->
+<section class="sec sec-white">
+  <div class="wrap">
+    <div class="lbl r">Compétences</div>
+    <h2 class="sh r">Ce que j'<em>apporte</em></h2>
+    <div class="skills-grid">
+      <div class="sk r2">
+        <div class="sk-icon">🎼</div>
+        <h4>Leadership musical</h4>
+        <p>Coordonner des dizaines de musiciens, prendre des décisions en temps réel, maintenir le cap sous pression — des compétences directement transférables.</p>
+      </div>
+      <div class="sk r2">
+        <div class="sk-icon">📐</div>
+        <h4>Rigueur scientifique</h4>
+        <p>CPGE MPSI : mathématiques avancées, physique-chimie, raisonnement rigoureux. La méthode du scientifique appliquée à tous les projets.</p>
+      </div>
+      <div class="sk r2">
+        <div class="sk-icon">🌍</div>
+        <h4>Langues</h4>
+        <div class="lang-row">
+          <div class="lp">C1 <span>Anglais</span></div>
+          <div class="lp">B2 <span>Allemand</span></div>
+          <div class="lp">Oral <span>Espagnol</span></div>
+        </div>
+      </div>
+      <div class="sk r2">
+        <div class="sk-icon">🎹</div>
+        <h4>Piano</h4>
+        <p>Pratique depuis 2014. Cycle Diplômant en cours. CEM mention TB. Formation musicale & analyse poussée.</p>
+      </div>
+      <div class="sk r2">
+        <div class="sk-icon">⚡</div>
+        <h4>Adaptabilité terrain</h4>
+        <p>Logistique aéronautique (FedEx), pédagogie, commerce. Confortable dans des environnements très différents.</p>
+      </div>
+      <div class="sk r2">
+        <div class="sk-icon">🎯</div>
+        <h4>Engagement total</h4>
+        <p>600h de conservatoire + CPGE dans la même journée. L'investissement maximal est mon mode de fonctionnement par défaut.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DIPLÔMES -->
+<section class="sec">
+  <div class="wrap">
+    <div class="lbl r">Diplômes & certifications</div>
+    <h2 class="sh r">Mes <em>titres</em></h2>
+    <div class="diplomes">
+      <div class="dip r2">
+        <div class="dip-dot"></div>
+        <div class="dip-text">Diplôme d'Études Musicales — Formation Musicale & Analyse</div>
+        <div class="dip-badge">TB</div>
+      </div>
+      <div class="dip r2">
+        <div class="dip-dot"></div>
+        <div class="dip-text">CEM de Piano</div>
+        <div class="dip-badge">TB</div>
+      </div>
+      <div class="dip r2">
+        <div class="dip-dot"></div>
+        <div class="dip-text">Baccalauréat Général — sans contrôle continu</div>
+        <div class="dip-badge">17,6 / 20</div>
+      </div>
+      <div class="dip r2">
+        <div class="dip-dot"></div>
+        <div class="dip-text">Permis de conduire B</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-sec">
+  <div class="contact-deco">Allo</div>
+  <div class="contact-inner">
+    <div class="lbl r">Contact</div>
+    <h2 class="sh r">Parlons-<em>nous</em></h2>
+    <p class="contact-sub r">Ouvert aux stages, aux opportunités et à toute collaboration. Je réponds vite.</p>
+    <div class="contact-btns r">
+      <a href="mailto:limousinalexandre64@gmail.com" class="c-main">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+        limousinalexandre64@gmail.com
+      </a>
+      <a href="tel:0766191219" class="c-sec">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.7 11.5a19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 3.61 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+        07 66 19 12 19
+      </a>
+    </div>
+    <div class="contact-info-row r">
+      <div class="ci"><div class="ci-lbl">Localisation</div><div class="ci-val">Aulnay-sous-Bois / Paris</div></div>
+      <div class="ci"><div class="ci-lbl">Mobilité</div><div class="ci-val">Permis B · Disponible</div></div>
+      <div class="ci"><div class="ci-lbl">Langues</div><div class="ci-val">FR · EN C1 · DE B2 · ES</div></div>
+      <div class="ci"><div class="ci-lbl">Statut</div><div class="ci-val">Étudiant · Double cursus</div></div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span>Alexandre Limousin · 2025–2026</span>
+  <span>Chef d'orchestre · CPGE MPSI · CRD Aulnay</span>
+</footer>
+
+<script>
+const cur = document.getElementById('cur');
+document.addEventListener('mousemove', e => {
+  cur.style.left = e.clientX + 'px';
+  cur.style.top  = e.clientY + 'px';
+});
+document.querySelectorAll('a,button').forEach(el => {
+  el.addEventListener('mouseenter', () => cur.classList.add('hover'));
+  el.addEventListener('mouseleave', () => cur.classList.remove('hover'));
+});
+
+window.addEventListener('scroll', () => {
+  document.getElementById('nav').classList.toggle('scrolled', scrollY > 20);
+});
+
+const io = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      const d = +e.target.dataset.delay || 0;
+      setTimeout(() => e.target.classList.add('on'), d);
+    }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.r').forEach(el => io.observe(el));
+
+document.querySelectorAll('.skills-grid, .diplomes').forEach(parent => {
+  parent.querySelectorAll('.r2').forEach((child, i) => {
+    child.dataset.delay = i * 80;
+    io.observe(child);
+  });
+});
+
+// Duplicate band for seamless loop
+const band = document.getElementById('band');
+band.innerHTML += band.innerHTML;
+</script>
+</body>
+</html>
